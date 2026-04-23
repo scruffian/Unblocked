@@ -1,0 +1,62 @@
+/*
+ * Editor-only styles: handle visuals and selection outline.
+ * Frontend/parent-container rules live in style.css (loaded in both editor and frontend).
+ */
+
+.unblocked-is-selected {
+	outline: 1px dashed var( --wp-admin-theme-color, #007cba );
+	outline-offset: 2px;
+}
+
+/* Handles sit inside the block wrapper, relative to its (positioned) box. */
+.unblocked-positioned .unblocked-handle {
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	background: #fff;
+	border: 1px solid var( --wp-admin-theme-color, #007cba );
+	border-radius: 50%;
+	z-index: 30;
+	touch-action: none;
+}
+
+.unblocked-positioned .unblocked-handle-nw {
+	top: -6px;
+	left: -6px;
+	cursor: nwse-resize;
+}
+.unblocked-positioned .unblocked-handle-ne {
+	top: -6px;
+	right: -6px;
+	cursor: nesw-resize;
+}
+.unblocked-positioned .unblocked-handle-sw {
+	bottom: -6px;
+	left: -6px;
+	cursor: nesw-resize;
+}
+.unblocked-positioned .unblocked-handle-se {
+	bottom: -6px;
+	right: -6px;
+	cursor: nwse-resize;
+}
+
+.unblocked-positioned .unblocked-handle-rotate {
+	top: -28px;
+	left: 50%;
+	transform: translateX( -50% );
+	cursor: grab;
+	background: var( --wp-admin-theme-color, #007cba );
+}
+
+.unblocked-positioned .unblocked-handle-rotate::before {
+	content: "";
+	position: absolute;
+	top: 11px;
+	left: 50%;
+	transform: translateX( -50% );
+	width: 1px;
+	height: 10px;
+	background: var( --wp-admin-theme-color, #007cba );
+}
+
