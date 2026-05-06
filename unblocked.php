@@ -104,6 +104,12 @@ function unblocked_render_block( string $block_content, array $block ): string {
 	if ( ! isset( $block['attrs'] ) || ! is_array( $block['attrs'] ) ) {
 		return $block_content;
 	}
+	// `unblocked` is the per-block master switch — defer to it so a
+	// stale or hand-edited positionX/Y/Rotation never leaks a transform
+	// onto a block whose feature is disabled.
+	if ( empty( $block['attrs']['unblocked'] ) ) {
+		return $block_content;
+	}
 	$style = unblocked_build_style( $block['attrs'] );
 	if ( '' === $style ) {
 		return $block_content;

@@ -15,22 +15,17 @@
 	const { __ } = wp.i18n;
 
 	const ATTRS = {
-		// Per-block toggle for "Unblock" mode: while true, this block alone
-		// becomes interactive (drag, rotate, edit-disabled overlay). The X/Y
-		// and rotation values persist regardless so the visual transform is
-		// preserved even after disabling.
+		// Per-block master toggle. When true, this block can be moved /
+		// rotated and the runtime transform is applied. When flipped back to
+		// false (via the inspector toggle) positionX/Y/Rotation are reset
+		// to 0 — `unblocked` is the single source of truth for "this block
+		// uses unblocked positioning", and every other gate (editor UI and
+		// frontend render) defers to it.
 		unblocked: { type: 'boolean', default: false },
 		positionX: { type: 'number', default: 0 },
 		positionY: { type: 'number', default: 0 },
 		positionRotation: { type: 'number', default: 0 },
 	};
-
-	function hasTransforms( attrs ) {
-		if ( ! attrs ) {
-			return false;
-		}
-		return !! ( attrs.positionX || attrs.positionY || attrs.positionRotation );
-	}
 
 	// Transient per-block "currently editing position" state. The toolbar
 	// button toggles this; entries are NOT saved so the editor never
@@ -231,9 +226,12 @@
 								label: __( 'Unblock', 'unblocked' ),
 								checked: !! unblocked,
 								onChange: function ( value ) {
-									// Untoggling clears any transforms — the
-									// toggle is the single source of truth for
-									// "this block uses unblocked positioning".
+									// Untoggling clears transforms AND exits
+									// any in-progress editing — `unblocked`
+									// is the single source of truth, so we
+									// don't leave the toolbar's transient
+									// state hanging around to re-enter the
+									// drag/rotate UI on a disabled block.
 									if ( value ) {
 										setAttributes( { unblocked: true } );
 									} else {
@@ -243,6 +241,15 @@
 											positionY: 0,
 											positionRotation: 0,
 										} );
+										if (
+											wp.data
+												.select( STORE_NAME )
+												.isEditing( clientId )
+										) {
+											wp.data
+												.dispatch( STORE_NAME )
+												.toggleEditing( clientId );
+										}
 									}
 								},
 							} ),
@@ -325,8 +332,13 @@
 	/* ------------------------------------------------------------------ */
 	function PositionedBlock( props ) {
 		const { attributes, isSelected, BlockListBlock, clientId } = props;
+		const unblocked = !! ( attributes && attributes.unblocked );
 		const editing = useEditing( clientId );
-		const interactive = !! ( editing && isSelected );
+		// `unblocked` (the saved attribute) is the master gate — if it's
+		// off, no overlay, no handles, no contenteditable suppression, no
+		// drag listener, regardless of any leftover transient editing state.
+		const active = !! ( unblocked && editing );
+		const interactive = !! ( active && isSelected );
 		const rafRef = useRef( 0 );
 		const pendingRef = useRef( null );
 
@@ -362,16 +374,16 @@
 			};
 		}, [] );
 
-		// While the toolbar has put this block into editing mode,
-		// neutralise contenteditable on it so typing can't reach the
-		// rich-text content. Even with our overlay catching mouse events,
-		// Gutenberg auto-focuses the selected block's editable region —
-		// without this, keyboard input still lands there. A
-		// MutationObserver re-flips the attribute back to "false" if the
-		// editor re-renders with "true".
+		// While the block is unblocked AND in editing mode, neutralise
+		// contenteditable on it so typing can't reach the rich-text
+		// content. Even with our overlay catching mouse events, Gutenberg
+		// auto-focuses the selected block's editable region — without
+		// this, keyboard input still lands there. A MutationObserver
+		// re-flips the attribute back to "false" if the editor re-renders
+		// with "true".
 		useEffect(
 			function () {
-				if ( ! editing ) {
+				if ( ! active ) {
 					return;
 				}
 				const node = findBlock( clientId );
@@ -418,10 +430,10 @@
 					}
 				};
 			},
-			[ editing, clientId ]
+			[ active, clientId ]
 		);
 
-		// While the toolbar has put this block into editing mode it gets a
+		// While the block is unblocked AND in editing mode it gets a
 		// pointer-events-auto overlay, so a mouse-press anywhere on the
 		// overlay starts a drag translated into positionX/Y updates.
 		// mousemove/up are tracked on both the main document and the
@@ -430,7 +442,7 @@
 		// intentionally NOT intercepted.
 		useEffect(
 			function () {
-				if ( ! editing ) {
+				if ( ! active ) {
 					return;
 				}
 				const node = findBlock( clientId );
@@ -573,7 +585,7 @@
 					} );
 				};
 			},
-			[ editing, clientId, scheduleUpdate ]
+			[ active, clientId, scheduleUpdate ]
 		);
 
 		const onRotateStart = useCallback(
@@ -652,7 +664,7 @@
 			className: [
 				baseWrapperProps.className,
 				'unblocked-positioned',
-				editing && 'unblocked-mode',
+				active && 'unblocked-mode',
 				isSelected && 'unblocked-is-selected',
 			]
 				.filter( Boolean )
@@ -686,7 +698,7 @@
 				BlockListBlock,
 				Object.assign( {}, props, { wrapperProps: mergedWrapperProps } )
 			),
-			editing &&
+			active &&
 				el( HandlePortal, {
 					clientId: props.clientId,
 					transform,
@@ -791,9 +803,12 @@
 
 	const withBlockListWrapper = createHigherOrderComponent( function ( BlockListBlock ) {
 		return function ( props ) {
-			const editing = useEditing( props.clientId );
 			const a = props.attributes || {};
-			if ( ! editing && ! a.unblocked && ! hasTransforms( a ) ) {
+			// `unblocked` is the master gate. Transforms imply unblocked
+			// (the inspector toggle clears them on disable), and editing
+			// state is meaningless without it, so a single check covers
+			// every wrap case and stays consistent with the PHP render gate.
+			if ( ! a.unblocked ) {
 				return el( BlockListBlock, props );
 			}
 			return el(
