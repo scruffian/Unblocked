@@ -1,6 +1,6 @@
 # Unblocked
 
-Drag, rotate, and freely position any Gutenberg block — without breaking the document flow.
+Drag and rotate any Gutenberg block without breaking the document flow. Pixel perfect designs at your fingertips.
 
 <p align="center">
   <img src="assets/banner.svg" alt="Unblocked banner" width="100%" />
@@ -8,7 +8,7 @@ Drag, rotate, and freely position any Gutenberg block — without breaking the d
 
 ## What it does
 
-Unblocked adds a per-block toggle to the WordPress block editor. When you "unblock" a block you can drag and rotate it anywhere on the canvas, while the document keeps a placeholder for it in flow. The transform is applied via CSS `transform: translate() rotate()` — never baked into the saved markup — so:
+Unblocked adds a per-block toggle to the WordPress block editor. When a block is "unblocked", you can drag and rotate it anywhere on the canvas, while the document keeps a placeholder for it in flow. The transform is applied via CSS `transform: translate() rotate()` — never baked into the saved markup — so:
 
 - The block keeps its natural box and every CSS layout rule (flex / grid / aligned / theme styles) continues to apply.
 - Saved post HTML stays canonical, so block validation can never drift.
@@ -18,9 +18,9 @@ Unblocked adds a per-block toggle to the WordPress block editor. When you "unblo
 
 Each selected block gets two independent controls.
 
-1. **Toolbar button** (the four-arrow move icon). Pressing it puts the block into *editing mode* — a transparent overlay covers the block, four corner handles appear for rotation, and the cursor turns into a move icon. Click anywhere on the overlay and drag to translate; drag a corner to rotate around the block's centre. While editing is active, text editing is suppressed so you don't type into the block while moving it. Editing state resets when you reload the editor.
+1. **Toolbar button** (the four-arrow move icon). Pressing it puts the block into *editing mode* — a transparent overlay covers the block, four corner handles appear for rotation, and the cursor turns into a move icon. Click and drag to translate; drag a corner to rotate around the block's centre. While editing is active, text editing is suppressed so you don't type into the block while moving it.
 
-2. **Inspector toggle**, in the *Unblocked* panel under Block → Styles. Toggling it on enables the feature for that block and reveals X / Y / Rotation sliders for fine-grained control. Toggling it off clears the position and rotation values back to zero — the toggle is the single source of truth for "this block uses unblocked positioning". Pressing the toolbar button while the inspector toggle is off will turn it on for you (one-way: toggling editing back off doesn't disable the inspector).
+2. **Inspector toggle**, in the *Unblocked* panel under Block → Styles. Toggling it on enables the feature for that block and reveals X / Y / Rotation sliders for fine-grained and keyboard control. Toggling it off clears the position and rotation values back to zero.
 
 When a block is unblocked and selected, a light-blue dashed rectangle marks the spot the document still reserves for it in flow.
 
