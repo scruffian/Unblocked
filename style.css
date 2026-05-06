@@ -1,0 +1,110 @@
+/*
+ * Styles loaded on both the editor and the frontend.
+ *
+ * Positioned blocks get a CSS `transform: translate() rotate()` baked onto
+ * their own outer element — they keep their natural box in flow, so every
+ * layout rule (flex/grid/aligned/etc.) continues to apply.
+ *
+ * Handle and overlay styles live here rather than editor.css because handles
+ * render inside the editor canvas iframe, and editor.css is enqueued only into
+ * the parent editor document. Handles never render on the frontend — the
+ * selectors simply have nothing to match there.
+ */
+
+/* Selected block in Unblock mode: a single dashed outline replaces
+   Gutenberg's default selection indicator. !important is needed because
+   Gutenberg's selection styles set outline-style: none with higher
+   specificity than a single class selector. */
+.unblocked-mode.unblocked-is-selected {
+	outline: 1px dashed var( --wp-admin-theme-color, #007cba ) !important;
+	outline-offset: 2px;
+}
+
+/* Gutenberg paints its own selection indicator on the block's ::after
+   pseudo-element (a 2px solid outline + inset box-shadow). Suppress it so
+   the user sees only the rule above, not two stacked borders. */
+.unblocked-mode.unblocked-is-selected::after {
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+/* Both overlays are portaled directly into the block's positioned
+   ancestor (often the post-content layout container). Theme rules apply
+   block-gap margins and content-width clamps to its direct children —
+   neither makes sense for our positioning helpers. */
+.unblocked-overlay,
+.unblocked-base-overlay {
+	margin: 0 !important;
+	max-width: none !important;
+}
+
+/* Move overlay: interactive surface in Unblock mode. Clicks select +
+   drag the block instead of entering text editing, so the whole block
+   becomes a drag handle. The cursor echoes the four-arrow "move" icon
+   used on the toolbar toggle so the affordance reads identically. */
+.unblocked-overlay {
+	pointer-events: auto;
+	cursor: url( "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='%231e1e1e' stroke='%23fff' stroke-width='1' d='M12 2 L8 6 L11 6 L11 11 L6 11 L6 8 L2 12 L6 16 L6 13 L11 13 L11 18 L8 18 L12 22 L16 18 L13 18 L13 13 L18 13 L18 16 L22 12 L18 8 L18 11 L13 11 L13 6 L16 6 Z'/></svg>" ) 12 12, move;
+}
+
+/* Base overlay: passive marker for the block's in-flow position. Sits
+   behind the block (z-index below the wrapper's 10/20) so it's hidden by
+   the block at origin and only becomes visible once the block is dragged
+   or rotated away from it. */
+.unblocked-base-overlay {
+	pointer-events: none;
+	z-index: 1;
+	background: rgba( 56, 88, 233, 0.08 );
+	outline: 1px dashed rgba( 56, 88, 233, 0.5 );
+}
+
+/* Rotate handles live at each corner of .unblocked-overlay (portaled over
+   the block — a <p> wrapper can't legally contain <div> children, so we
+   avoid nesting them directly). Each handle has pointer-events: auto and
+   a very high z-index so it stays grabbable above Gutenberg's chrome.
+   The cursor uses an inline-SVG rotation glyph (white outline + dark
+   stroke for contrast on either light or dark backgrounds), with `grab`
+   as a fallback for browsers that decline the SVG cursor. */
+.unblocked-handle {
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	border: 1px solid var( --wp-admin-theme-color, #007cba );
+	border-radius: 50%;
+	z-index: 9999;
+	touch-action: none;
+	pointer-events: auto;
+	box-sizing: border-box;
+	background: #fff;
+}
+
+/* Each corner handle uses the same curved double-headed arrow as a custom
+   cursor, rotated to match that corner so the arrowheads always point
+   into the block:
+     TL → right + down    TR → left + down
+     BL → right + up      BR → left + up
+   White outline + dark inner stroke keep the cursor legible on either
+   light or dark backgrounds. Hotspot centred at (12, 12). */
+.unblocked-handle-tl {
+	top: -9px;
+	left: -9px;
+	cursor: url( "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g transform='rotate(0 12 12)' fill='none' stroke-linecap='round' stroke-linejoin='round'><path stroke='%23fff' stroke-width='3.5' d='M 18 6 C 12 6 6 12 6 18 M 15 3 L 18 6 L 15 9 M 3 15 L 6 18 L 9 15'/><path stroke='%23000' stroke-width='1.5' d='M 18 6 C 12 6 6 12 6 18 M 15 3 L 18 6 L 15 9 M 3 15 L 6 18 L 9 15'/></g></svg>" ) 12 12, grab;
+}
+
+.unblocked-handle-tr {
+	top: -9px;
+	right: -9px;
+	cursor: url( "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g transform='rotate(90 12 12)' fill='none' stroke-linecap='round' stroke-linejoin='round'><path stroke='%23fff' stroke-width='3.5' d='M 18 6 C 12 6 6 12 6 18 M 15 3 L 18 6 L 15 9 M 3 15 L 6 18 L 9 15'/><path stroke='%23000' stroke-width='1.5' d='M 18 6 C 12 6 6 12 6 18 M 15 3 L 18 6 L 15 9 M 3 15 L 6 18 L 9 15'/></g></svg>" ) 12 12, grab;
+}
+
+.unblocked-handle-br {
+	bottom: -9px;
+	right: -9px;
+	cursor: url( "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g transform='rotate(180 12 12)' fill='none' stroke-linecap='round' stroke-linejoin='round'><path stroke='%23fff' stroke-width='3.5' d='M 18 6 C 12 6 6 12 6 18 M 15 3 L 18 6 L 15 9 M 3 15 L 6 18 L 9 15'/><path stroke='%23000' stroke-width='1.5' d='M 18 6 C 12 6 6 12 6 18 M 15 3 L 18 6 L 15 9 M 3 15 L 6 18 L 9 15'/></g></svg>" ) 12 12, grab;
+}
+
+.unblocked-handle-bl {
+	bottom: -9px;
+	left: -9px;
+	cursor: url( "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g transform='rotate(270 12 12)' fill='none' stroke-linecap='round' stroke-linejoin='round'><path stroke='%23fff' stroke-width='3.5' d='M 18 6 C 12 6 6 12 6 18 M 15 3 L 18 6 L 15 9 M 3 15 L 6 18 L 9 15'/><path stroke='%23000' stroke-width='1.5' d='M 18 6 C 12 6 6 12 6 18 M 15 3 L 18 6 L 15 9 M 3 15 L 6 18 L 9 15'/></g></svg>" ) 12 12, grab;
+}

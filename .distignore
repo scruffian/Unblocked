@@ -1,0 +1,8 @@
+/.git
+/.github
+/.gitignore
+/.distignore
+/.context
+/.DS_Store
+/node_modules
+/README.md

@@ -1,0 +1,6 @@
+/*
+ * Editor-only styles live here. Handle and overlay rules live in style.css
+ * because they render inside the block editor's iframe canvas, which only
+ * picks up stylesheets loaded via `enqueue_block_assets` (not
+ * `enqueue_block_editor_assets`).
+ */
