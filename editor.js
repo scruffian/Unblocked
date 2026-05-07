@@ -546,6 +546,19 @@
 						invD = inv.d;
 					}
 
+					// Clamp displacement to ±25% of the block's natural size so
+					// users can fine-tune position without breaking surrounding
+					// layout. Measured once at drag start; mid-drag size changes
+					// (from the position update itself) shouldn't move the bounds.
+					const maxX = dragNode ? dragNode.offsetWidth * 0.25 : Infinity;
+					const maxY = dragNode ? dragNode.offsetHeight * 0.25 : Infinity;
+
+					function clamp( value, limit ) {
+						if ( value > limit ) return limit;
+						if ( value < -limit ) return -limit;
+						return value;
+					}
+
 					function onMove( ev ) {
 						const cur = toPageCoords( ev );
 						const dx = cur.x - startX;
@@ -553,8 +566,8 @@
 						const localDx = invA * dx + invC * dy;
 						const localDy = invB * dx + invD * dy;
 						scheduleUpdate( {
-							positionX: Math.round( originX + localDx ),
-							positionY: Math.round( originY + localDy ),
+							positionX: Math.round( clamp( originX + localDx, maxX ) ),
+							positionY: Math.round( clamp( originY + localDy, maxY ) ),
 						} );
 					}
 					function cleanup() {
