@@ -6,6 +6,18 @@ Drag and rotate any Gutenberg block without breaking the document flow. Pixel pe
   <img src="assets/banner.svg" alt="Unblocked banner" width="100%" />
 </p>
 
+## ⚠️ Warning
+
+**This is an experimental tool. Use it at your own risk and test thoroughly before shipping to production.**
+
+Before you reach for it, be aware of the following:
+
+- **Responsive breakage.** Positions are stored as absolute pixel offsets. They do not reflow on smaller screens or different viewports, so layouts that look right on the desktop editor can break on mobile.
+- **Accessibility and reading order.** Once a block is moved, its visual position no longer matches its position in the DOM. This affects screen readers, keyboard navigation, and tab order.
+- **Overlapping content.** Nothing prevents a transformed block from covering surrounding content, including interactive elements. Check for collisions manually.
+- **Theme and style drift.** The frontend rendering depends on the active theme's styles. Switching themes — or even tweaking spacing in the current theme — can shift the anchor point and move blocks out of place.
+- **Early stage.** The plugin is in active development. Expect bugs, breaking changes, and rough edges.
+
 ## What it does
 
 Unblocked adds a per-block toggle to the WordPress block editor. When a block is "unblocked", you can drag and rotate it anywhere on the canvas, while the document keeps a placeholder for it in flow. The transform is applied via CSS `transform: translate() rotate()` — never baked into the saved markup — so:
