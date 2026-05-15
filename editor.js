@@ -31,7 +31,7 @@
 	// button toggles this; entries are NOT saved so the editor never
 	// persists an open editing state across reloads. Distinct from the
 	// `unblocked` block attribute (the inspector toggle) which is saved.
-	const STORE_NAME = 'unblocked';
+	const STORE_NAME = 'sdrb';
 	if ( wp.data.createReduxStore && ! wp.data.select( STORE_NAME ) ) {
 		wp.data.register(
 			wp.data.createReduxStore( STORE_NAME, {
@@ -160,7 +160,7 @@
 	/* ------------------------------------------------------------------ */
 	addFilter(
 		'blocks.registerBlockType',
-		'unblocked/register-attributes',
+		'scruffian-drag-and-rotate-blocks/register-attributes',
 		function ( settings ) {
 			settings.attributes = Object.assign( {}, settings.attributes, ATTRS );
 			return settings;
@@ -197,7 +197,7 @@
 							null,
 							el( ToolbarButton, {
 								icon: moveIcon,
-								label: __( 'Unblock', 'unblocked' ),
+								label: __( 'Unblock', 'scruffian-drag-and-rotate-blocks' ),
 								isActive: !! editing,
 								onClick: function () {
 									// Turning editing ON also enables the
@@ -221,9 +221,9 @@
 						{ group: 'styles' },
 						el(
 							PanelBody,
-							{ title: __( 'Unblocked', 'unblocked' ), initialOpen: true },
+							{ title: __( 'Unblocked', 'scruffian-drag-and-rotate-blocks' ), initialOpen: true },
 							el( ToggleControl, {
-								label: __( 'Unblock', 'unblocked' ),
+								label: __( 'Unblock', 'scruffian-drag-and-rotate-blocks' ),
 								checked: !! unblocked,
 								onChange: function ( value ) {
 									// Untoggling clears transforms AND exits
@@ -258,7 +258,7 @@
 									Fragment,
 									null,
 									el( RangeControl, {
-										label: __( 'X (px)', 'unblocked' ),
+										label: __( 'X (px)', 'scruffian-drag-and-rotate-blocks' ),
 										value: positionX || 0,
 										min: -500,
 										max: 500,
@@ -268,7 +268,7 @@
 										},
 									} ),
 									el( RangeControl, {
-										label: __( 'Y (px)', 'unblocked' ),
+										label: __( 'Y (px)', 'scruffian-drag-and-rotate-blocks' ),
 										value: positionY || 0,
 										min: -500,
 										max: 500,
@@ -278,7 +278,7 @@
 										},
 									} ),
 									el( RangeControl, {
-										label: __( 'Rotation (deg)', 'unblocked' ),
+										label: __( 'Rotation (deg)', 'scruffian-drag-and-rotate-blocks' ),
 										value: positionRotation || 0,
 										min: -180,
 										max: 180,
@@ -303,7 +303,7 @@
 			);
 		};
 	}, 'withInspector' );
-	addFilter( 'editor.BlockEdit', 'unblocked/with-inspector', withInspector );
+	addFilter( 'editor.BlockEdit', 'scruffian-drag-and-rotate-blocks/with-inspector', withInspector );
 
 	/* ------------------------------------------------------------------ */
 	/* 3. Build the transform style for an absolutely-positioned block.    */
@@ -405,7 +405,7 @@
 							list.push( el );
 						} );
 					list.forEach( function ( el ) {
-						el.setAttribute( 'data-unblocked-was-editable', '1' );
+						el.setAttribute( 'data-sdrb-was-editable', '1' );
 						el.setAttribute( 'contenteditable', 'false' );
 					} );
 				}
@@ -419,14 +419,14 @@
 				return function () {
 					observer.disconnect();
 					const restore = node
-						.querySelectorAll( '[data-unblocked-was-editable="1"]' );
+						.querySelectorAll( '[data-sdrb-was-editable="1"]' );
 					restore.forEach( function ( el ) {
 						el.setAttribute( 'contenteditable', 'true' );
-						el.removeAttribute( 'data-unblocked-was-editable' );
+						el.removeAttribute( 'data-sdrb-was-editable' );
 					} );
-					if ( node.getAttribute( 'data-unblocked-was-editable' ) === '1' ) {
+					if ( node.getAttribute( 'data-sdrb-was-editable' ) === '1' ) {
 						node.setAttribute( 'contenteditable', 'true' );
-						node.removeAttribute( 'data-unblocked-was-editable' );
+						node.removeAttribute( 'data-sdrb-was-editable' );
 					}
 				};
 			},
@@ -458,12 +458,12 @@
 					}
 					// Rotate handles install their own pointerdown listener;
 					// don't double-handle them as a drag.
-					if ( event.target.closest( '.unblocked-handle' ) ) {
+					if ( event.target.closest( '.sdrb-handle' ) ) {
 						return;
 					}
 					if (
 						! event.target.closest(
-							'.unblocked-overlay[data-unblocked-of="' + clientId + '"]'
+							'.sdrb-overlay[data-sdrb-of="' + clientId + '"]'
 						)
 					) {
 						return;
@@ -676,9 +676,9 @@
 			),
 			className: [
 				baseWrapperProps.className,
-				'unblocked-positioned',
-				active && 'unblocked-mode',
-				isSelected && 'unblocked-is-selected',
+				'sdrb-positioned',
+				active && 'sdrb-mode',
+				isSelected && 'sdrb-is-selected',
 			]
 				.filter( Boolean )
 				.join( ' ' ),
@@ -693,9 +693,9 @@
 					return el( 'div', {
 						key: pos,
 						className:
-							'unblocked-handle unblocked-handle-rotate unblocked-handle-' +
+							'sdrb-handle sdrb-handle-rotate sdrb-handle-' +
 							pos,
-						'data-unblocked-handle': 'rotate',
+						'data-sdrb-handle': 'rotate',
 					} );
 				} )
 			);
@@ -741,11 +741,11 @@
 					return;
 				}
 				function onPointerDown( event ) {
-					const handle = event.target.closest( '.unblocked-handle' );
+					const handle = event.target.closest( '.sdrb-handle' );
 					if ( ! handle || ! overlay.contains( handle ) ) {
 						return;
 					}
-					if ( handle.getAttribute( 'data-unblocked-handle' ) === 'rotate' ) {
+					if ( handle.getAttribute( 'data-sdrb-handle' ) === 'rotate' ) {
 						onRotateStart( event );
 					}
 				}
@@ -776,8 +776,8 @@
 		const overlay = el(
 			'div',
 			{
-				className: 'unblocked-overlay',
-				'data-unblocked-of': clientId,
+				className: 'sdrb-overlay',
+				'data-sdrb-of': clientId,
 				ref: overlayRef,
 				style: overlayStyle,
 			},
@@ -801,7 +801,7 @@
 		const { node, parent } = target;
 		return wp.element.createPortal(
 			el( 'div', {
-				className: 'unblocked-base-overlay',
+				className: 'sdrb-base-overlay',
 				style: {
 					position: 'absolute',
 					left: node.offsetLeft + 'px',
@@ -832,7 +832,7 @@
 	}, 'withBlockListWrapper' );
 	addFilter(
 		'editor.BlockListBlock',
-		'unblocked/with-block-list-wrapper',
+		'scruffian-drag-and-rotate-blocks/with-block-list-wrapper',
 		withBlockListWrapper
 	);
 

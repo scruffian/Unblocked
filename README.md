@@ -20,7 +20,7 @@ Before you reach for it, be aware of the following:
 
 ## What it does
 
-Unblocked adds a per-block toggle to the WordPress block editor. When a block is "unblocked", you can drag and rotate it anywhere on the canvas, while the document keeps a placeholder for it in flow. The transform is applied via CSS `transform: translate() rotate()` — never baked into the saved markup — so:
+Scruffian Drag and Rotate Blocks (released on WordPress.org under that name; this repo is called Unblocked because it's funnier) adds a per-block toggle to the WordPress block editor. When a block is "unblocked", you can drag and rotate it anywhere on the canvas, while the document keeps a placeholder for it in flow. The transform is applied via CSS `transform: translate() rotate()` — never baked into the saved markup — so:
 
 - The block keeps its natural box and every CSS layout rule (flex / grid / aligned / theme styles) continues to apply.
 - Saved post HTML stays canonical, so block validation can never drift.
@@ -38,8 +38,8 @@ When a block is unblocked and selected, a light-blue dashed rectangle marks the 
 
 ## Installation
 
-1. Download or clone this repository into `wp-content/plugins/unblocked` on your WordPress install.
-2. Activate **Unblocked** from the Plugins screen.
+1. Download or clone this repository into `wp-content/plugins/scruffian-drag-and-rotate-blocks` on your WordPress install.
+2. Activate **Scruffian Drag and Rotate Blocks** from the Plugins screen.
 
 That's it. The toolbar button and inspector panel show up on every block automatically.
 
@@ -54,11 +54,11 @@ The plugin is plain PHP + JavaScript — no build step. Files of interest:
 
 | File           | Purpose                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------- |
-| `unblocked.php` | Plugin bootstrap, asset enqueue, and the `render_block` filter that injects the runtime transform style. |
+| `scruffian-drag-and-rotate-blocks.php` | Plugin bootstrap, asset enqueue, and the `render_block` filter that injects the runtime transform style. |
 | `editor.js`    | Editor-only logic: attribute registration, toolbar/inspector controls, drag and rotate handlers, overlay portals. |
 | `style.css`    | Loaded into both the editor canvas and the frontend (handle/overlay rules — handles never render on the frontend, the selectors simply don't match). |
 | `editor.css`   | Editor-only styles (parent doc, not iframe).                                              |
 
 ## License
 
-GPL-2.0-or-later. See the plugin header in `unblocked.php`.
+GPL-2.0-or-later. See the plugin header in `scruffian-drag-and-rotate-blocks.php`.
