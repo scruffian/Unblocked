@@ -1,4 +1,4 @@
-=== Unblocked ===
+=== Scruffian Drag and Rotate Blocks ===
 Contributors: scruffian
 Tags: gutenberg, blocks, drag, rotate, layout
 Requires at least: 6.4
@@ -12,7 +12,7 @@ Drag, rotate, and freely position any Gutenberg block — without breaking the d
 
 == Description ==
 
-Unblocked adds a per-block toggle to the WordPress block editor. When you "unblock" a block you can drag and rotate it anywhere on the canvas, while the document keeps a placeholder for it in flow.
+Scruffian Drag and Rotate Blocks adds a per-block toggle to the WordPress block editor. When you "unblock" a block you can drag and rotate it anywhere on the canvas, while the document keeps a placeholder for it in flow.
 
 The transform is applied via CSS `transform: translate() rotate()` — never baked into the saved markup. So:
 

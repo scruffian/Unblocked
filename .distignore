@@ -1,8 +1,12 @@
 /.git
 /.github
 /.gitignore
+/.gitattributes
 /.distignore
 /.context
 /.DS_Store
 /node_modules
 /README.md
+# Banner / icon PNGs belong in the WordPress.org SVN /assets directory,
+# not in the plugin zip itself.
+/assets
