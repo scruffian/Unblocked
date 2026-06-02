@@ -197,7 +197,7 @@
 							null,
 							el( ToolbarButton, {
 								icon: moveIcon,
-								label: __( 'Unblock', 'scruffian-drag-and-rotate-blocks' ),
+								label: __( 'Unblock', 'unblocked' ),
 								isActive: !! editing,
 								onClick: function () {
 									// Turning editing ON also enables the
@@ -221,9 +221,9 @@
 						{ group: 'styles' },
 						el(
 							PanelBody,
-							{ title: __( 'Unblocked', 'scruffian-drag-and-rotate-blocks' ), initialOpen: true },
+							{ title: __( 'Unblocked', 'unblocked' ), initialOpen: true },
 							el( ToggleControl, {
-								label: __( 'Unblock', 'scruffian-drag-and-rotate-blocks' ),
+								label: __( 'Unblock', 'unblocked' ),
 								checked: !! unblocked,
 								onChange: function ( value ) {
 									// Untoggling clears transforms AND exits
@@ -258,7 +258,7 @@
 									Fragment,
 									null,
 									el( RangeControl, {
-										label: __( 'X (px)', 'scruffian-drag-and-rotate-blocks' ),
+										label: __( 'X (px)', 'unblocked' ),
 										value: positionX || 0,
 										min: -500,
 										max: 500,
@@ -268,7 +268,7 @@
 										},
 									} ),
 									el( RangeControl, {
-										label: __( 'Y (px)', 'scruffian-drag-and-rotate-blocks' ),
+										label: __( 'Y (px)', 'unblocked' ),
 										value: positionY || 0,
 										min: -500,
 										max: 500,
@@ -278,7 +278,7 @@
 										},
 									} ),
 									el( RangeControl, {
-										label: __( 'Rotation (deg)', 'scruffian-drag-and-rotate-blocks' ),
+										label: __( 'Rotation (deg)', 'unblocked' ),
 										value: positionRotation || 0,
 										min: -180,
 										max: 180,
